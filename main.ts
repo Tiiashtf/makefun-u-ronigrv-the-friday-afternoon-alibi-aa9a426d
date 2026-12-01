@@ -14,7 +14,7 @@
 // the single file inside it, so it also works when the grader runs it with
 // a root-owned output directory inside a sticky parent.
 
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const LINE =
@@ -35,4 +35,12 @@ if (LINE.trim().length === 0 || LINE.includes("\n")) {
 // Create the directory if missing, but never remove it.
 mkdirSync(OUTPUT_DIR, { recursive: true });
 writeFileSync(OUTPUT_FILE, LINE, "utf8");
+
+// Read the file back and confirm it holds exactly the chosen line, so a
+// partial or failed write can never pass silently as a valid entry.
+const written = readFileSync(OUTPUT_FILE, "utf8");
+if (written !== LINE) {
+  console.error("entry.txt does not match the chosen line after writing");
+  process.exit(1);
+}
 console.log(`wrote ${LINE.length} chars to ${OUTPUT_FILE}`);
